@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heart Protocol ❤️</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#000;
+    overflow:hidden;
+    font-family:Consolas, monospace;
+}
+
+/* ===== СТАРТ ===== */
+#startScreen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    text-align:center;
+    z-index:99999;
+}
+
+.line1{color:#ff4d6d;font-size:20px;margin-bottom:10px;}
+.line2{color:#00ff66;font-size:18px;margin-bottom:20px;}
+.line3{color:#ccc;margin-bottom:30px;}
+
+button{
+    background:transparent;
+    color:#ff4d6d;
+    border:2px solid #ff4d6d;
+    padding:15px 35px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+/* ===== СЕРДЦЕ ===== */
+.word{
+    position:absolute;
+    color:#ff0033;
+    font-size:10px;
+    opacity:0;
+    text-shadow:0 0 10px #ff0033;
+    transition:opacity .4s;
+}
+
+/* ===== ФОТО ===== */
+.photo{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    opacity:0;
+    transition:1s;
+}
+
+.photo img{
+    width:85px;
+    height:85px;
+    border-radius:12px;
+    border:2px solid #ff4d6d;
+}
+
+/* ===== ФИНАЛ ТЕКСТ ===== */
+.centerText{
+    position:absolute;
+    top:30px;
+    left:50%;
+    transform:translateX(-50%);
+    color:white;
+    font-size:40px;
+    text-shadow:0 0 20px #ff0066;
+    opacity:0;
+    transition:1s;
+}
+
+/* ===== iPhone notif ===== */
+.iphoneNotif{
+    position:absolute;
+    top:-120px;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(30,30,30,0.95);
+    color:white;
+    padding:12px 18px;
+    border-radius:14px;
+    font-size:16px;
+    opacity:0;
+    transition:0.6s;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6);
+}
+
+/* ===== КРЫСА ===== */
+.rat{
+    position:absolute;
+    font-size:42px;
+    z-index:9999;
+}
+
+.rat.running{
+    animation:wiggle 0.12s infinite;
+}
+
+@keyframes wiggle{
+    0%{transform:translateY(0) rotate(-5deg);}
+    25%{transform:translateY(-2px) rotate(5deg);}
+    50%{transform:translateY(0) rotate(-3deg);}
+    75%{transform:translateY(-2px) rotate(4deg);}
+    100%{transform:translateY(0) rotate(-5deg);}
+}
+
+/* ===== ПУЗЫРЬ ===== */
+.bubble{
+    position:absolute;
+    background:white;
+    color:black;
+    padding:8px 12px;
+    border-radius:12px;
+    font-size:14px;
+    opacity:0;
+    transition:0.3s;
+    white-space:nowrap;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== СТАРТ ===== -->
+<div id="startScreen">
+    <div class="line1">[system] Initializing heart.PROTOCOL_v2.0...</div>
+    <div class="line2">[status] READY</div>
+    <div class="line3">> One encrypted package found for you.</div>
+
+    <button onclick="start()">🔒 DECRYPT MESSAGE</button>
+</div>
+
+<audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="ratSqueak">
+    <source src="squeak.mp3">
+</audio>
+
+<script>
+
+function start(){
+
+document.getElementById("startScreen").style.display="none";
+
+const music=document.getElementById("bgMusic");
+music.volume=0.5;
+music.play().catch(()=>{});
+
+const cx=window.innerWidth/2;
+const cy=window.innerHeight/2;
+
+/* ===== СЕРДЦЕ (МЕДЛЕННЕЕ) ===== */
+const points=[];
+
+for(let t=0;t<Math.PI*2;t+=0.03){
+    const x=16*Math.pow(Math.sin(t),3);
+    const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+    points.push({x:x*22,y:-y*22});
+}
+
+points.forEach((p,i)=>{
+    const s=document.createElement("span");
+    s.className="word";
+    s.innerText="I LOVE YOU";
+
+    s.style.left=cx+p.x+"px";
+    s.style.top=cy+p.y+"px";
+
+    document.body.appendChild(s);
+
+    setTimeout(()=>{
+        s.style.opacity=1;
+    }, i * 25); // 👈 медленнее сердце
+});
+
+
+/* ===== ФОТО ===== */
+const photos=[
+"img1.jpg","img2.jpg","img3.jpg","img4.jpg",
+"img5.jpg","img6.jpg","img7.jpg","img8.jpg",
+"img9.jpg","img10.jpg","img11.jpg","img12.jpg"
+];
+
+const radius=500;
+const photoEls=[];
+
+setTimeout(()=>{
+
+photos.forEach((src,i)=>{
+    const d=document.createElement("div");
+    d.className="photo";
+
+    const angle=(i/photos.length)*Math.PI*2;
+
+    d.style.left=cx+Math.cos(angle)*radius+"px";
+    d.style.top=cy+Math.sin(angle)*radius+"px";
+
+    d.innerHTML=`<img src="${src}">`;
+    document.body.appendChild(d);
+
+    setTimeout(()=>d.style.opacity=1,i*150);
+});
+
+},5000); // 👈 теперь не ломает старт
+
+/* ===== ФИНАЛ ===== */
+setTimeout(showFinal,12000);
+
+function showFinal(){
+
+const text=document.createElement("div");
+text.className="centerText";
+text.innerHTML="";
+document.body.appendChild(text);
+
+/* notif */
+const notif=document.createElement("div");
+notif.className="iphoneNotif";
+notif.innerHTML="💌 сообщение: ты лучшая :3";
+document.body.appendChild(notif);
+
+setTimeout(()=>{
+notif.style.top="30px";
+notif.style.opacity="1";
+},300);
+
+/* крыса */
+const rat=document.createElement("div");
+rat.className="rat running";
+rat.innerText="🐀";
+
+rat.style.left="-120px";
+rat.style.top=(cy+80)+"px";
+
+document.body.appendChild(rat);
+
+/* пузырь */
+setTimeout(()=>{
+
+const bubble=document.createElement("div");
+bubble.className="bubble";
+bubble.innerText="привет красотка))";
+document.body.appendChild(bubble);
+
+bubble.style.left=(cx+30)+"px";
+bubble.style.top=(cy-20)+"px";
+
+setTimeout(()=>bubble.style.opacity=1,100);
+
+},1500);
+
+/* движение крысы */
+setTimeout(()=>{
+
+rat.style.transition="3s linear";
+rat.style.left=(cx-60)+"px";
+rat.style.top=(cy+60)+"px";
+
+},800);
+
+/* остановка */
+setTimeout(()=>{
+
+rat.classList.remove("running");
+
+const squeak=document.getElementById("ratSqueak");
+squeak.currentTime=0;
+squeak.play().catch(()=>{});
+
+text.style.opacity=1;
+
+},4000);
+
+/* уход */
+setTimeout(()=>{
+
+rat.style.transition="2s ease-in";
+rat.style.left=(window.innerWidth+200)+"px";
+
+notif.style.top="-120px";
+notif.style.opacity="0";
+
+},6500);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
